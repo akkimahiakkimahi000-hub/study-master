@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#123b8b">
+<title>Study Master</title>
+<style>
+:root{--blue:#164bb0;--navy:#123b8b;--bg:#f3f6fc;--ink:#17233d}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(120deg,#123b8b,#287bea);color:white;padding:20px 17px 24px;border-radius:0 0 22px 22px}
+.top{display:flex;justify-content:space-between;align-items:center}.brand{font-size:23px;font-weight:800}.tag{font-size:12px;opacity:.85;margin-top:4px}
+.hero{margin-top:24px;font-size:22px;font-weight:700}.sub{font-size:14px;line-height:1.5;opacity:.9;margin-top:7px}
+main{max-width:760px;margin:auto;padding:16px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:-2px}
+.stat,.panel,.paper{background:white;border-radius:15px;padding:14px;box-shadow:0 3px 14px #102c5c0c}
+.stat{text-align:center}.stat b{display:block;font-size:19px;color:var(--blue)}.stat span{font-size:11px;color:#667085}
+h2{font-size:18px;margin:22px 0 11px}.search{width:100%;padding:14px;border:1px solid #e1e6f0;border-radius:12px;font-size:15px;background:white}
+.filters{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+select{min-width:0;width:100%;padding:11px 5px;border:1px solid #e1e6f0;border-radius:10px;background:white;color:#24324b}
+.heading{display:flex;justify-content:space-between;align-items:center}.count{font-size:12px;color:#667085}
+.paper{display:flex;align-items:center;gap:12px;margin-bottom:10px;padding:12px}
+.grade{width:48px;height:48px;border-radius:12px;background:#e8efff;color:var(--blue);display:grid;place-items:center;font-weight:800;flex-shrink:0}
+.info{flex:1;min-width:0}.info b{display:block;font-size:14px}.info small{display:block;color:#667085;margin-top:5px;line-height:1.4}
+.actions{display:flex;gap:4px}.icon{border:0;background:#f1f5ff;color:var(--blue);border-radius:10px;padding:9px;font-size:17px}
+footer{text-align:center;color:#778198;font-size:11px;padding:25px 10px}
+.empty{text-align:center;color:#667085;padding:25px}
+button{cursor:pointer}
+@media(min-width:600px){main{padding:22px}.filters{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top"><div><div class="brand">📘 Study Master</div><div class="tag">Your Learning Partner</div></div><div>🌐 EN</div></div>
+ <div class="hero">Hello, Student! 👋</div>
+ <div class="sub">Learn, practise and prepare with confidence.<br><b>Study Smart • Score High</b></div>
+</header>
+<main>
+ <section class="stats">
+  <div class="stat"><b>1–13</b><span>Grades</span></div>
+  <div class="stat"><b>3</b><span>Languages</span></div>
+  <div class="stat"><b id="savedCount">0</b><span>Favourites</span></div>
+ </section>
+ <h2>Find your paper</h2>
+ <input class="search" id="search" placeholder="🔎 Search subject, grade or year">
+ <div class="filters">
+  <select id="grade"><option value="">All Grades</option></select>
+  <select id="language"><option value="">All Languages</option><option>Tamil</option><option>English</option><option>Sinhala</option></select>
+  <select id="type"><option value="">All Types</option><option>Past Paper</option><option>Model Paper</option><option>Term Test</option></select>
+ </div>
+ <div class="heading"><h2>Available papers</h2><span class="count" id="count"></span></div>
+ <div id="papers"></div>
+ <footer>Study Master • Education • Practice • Success<br>Demo version — sample paper listings only.</footer>
+</main>
+<script>
+const data=[
+ {g:11,s:"Mathematics",y:2023,t:"Past Paper",l:"English"},
+ {g:11,s:"Science",y:2022,t:"Past Paper",l:"Tamil"},
+ {g:10,s:"History",y:2024,t:"Term Test",l:"Sinhala"},
+ {g:13,s:"Physics",y:2023,t:"Past Paper",l:"English"},
+ {g:8,s:"தமிழ்",y:2024,t:"Model Paper",l:"Tamil"},
+ {g:5,s:"Mathematics",y:2023,t:"Term Test",l:"Sinhala"},
+ {g:12,s:"Chemistry",y:2022,t:"Past Paper",l:"Tamil"},
+ {g:9,s:"Geography",y:2024,t:"Model Paper",l:"English"},
+ {g:6,s:"English",y:2023,t:"Term Test",l:"Tamil"}
+];
+const $=id=>document.getElementById(id);
+for(let i=1;i<=13;i++){let o=document.createElement("option");o.value=i;o.textContent="Grade "+i;$("grade").appendChild(o)}
+let saved=JSON.parse(localStorage.getItem("sm-favs")||"[]");
+function render(){
+ const q=$("search").value.toLowerCase(),g=$("grade").value,l=$("language").value,t=$("type").value;
+ const list=data.filter(p=>(!q||`${p.s} ${p.g} ${p.y}`.toLowerCase().includes(q))&&(!g||p.g==g)&&(!l||p.l===l)&&(!t||p.t===t));
+ $("count").textContent=list.length+" papers";$("savedCount").textContent=saved.length;
+ $("papers").innerHTML=list.length?list.map(p=>{
+ const key=[p.g,p.s,p.y,p.l].join("|"),is=saved.includes(key);
+ return `<article class="paper"><div class="grade">${p.g}</div><div class="info"><b>${p.s}</b><small>${p.t} • ${p.y} • ${p.l}</small></div><div class="actions"><button class="icon" aria-label="Favourite" onclick="toggleFav('${encodeURIComponent(key)}')">${is?"★":"☆"}</button><button class="icon" aria-label="Open paper" onclick="paperInfo()">↓</button></div></article>`;
+ }).join(""):'<div class="empty">No papers found. Try changing the filters.</div>';
+}
+function toggleFav(encoded){const key=decodeURIComponent(encoded);saved=saved.includes(key)?saved.filter(x=>x!==key):[...saved,key];localStorage.setItem("sm-favs",JSON.stringify(saved));render()}
+function paperInfo(){alert("இந்த Demo-வில் உண்மையான PDF இன்னும் இணைக்கப்படவில்லை. அடுத்த கட்டத்தில் PDF வசதி சேர்க்கப்படும்.")}
+["search","grade","language","type"].forEach(id=>$(id).addEventListener(id==="search"?"input":"change",render));
+render();
+</script>
+</body>
+</html>
